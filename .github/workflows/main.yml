@@ -1,0 +1,49 @@
+name: Build site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # lets you run it manually from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22      # keep the same major version as `node -v` on your VM
+          cache: npm
+
+      - run: node -v && npm -v
+      - run: npm ci
+      - run: mkdir -p data media
+      - run: npm run generate:importmap
+      - run: npm run generate:types
+
+      - name: Build
+        run: npm run build
+        env:
+          PAYLOAD_SECRET: build-only-placeholder
+          DATABASE_URI: file:./data/build.db
+          MEDIA_DIR: ./media
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Verify the build finished
+        run: test -f .next/BUILD_ID && ls .next
+
+      - name: Package
+        run: tar --exclude=.next/cache -czf next-build.tar.gz .next
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: next-build.tar.gz
+          retention-days: 7
+          if-no-files-found: error
