@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-white text-neutral-900 font-serif; }
+.prose-art h2 { @apply text-2xl; }
+.prose-art h3 { @apply text-xl; }
+.prose-art a { @apply underline; }
+.prose-art ul { @apply list-disc pl-6; }

@@ -1,0 +1,200 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { getPayloadClient, photos, toPhoto } from '@/lib/payload'
+import { RichText } from '@/components/RichText'
+import { Lightbox } from '@/components/Lightbox'
+import { ContactForm } from '@/components/ContactForm'
+
+type Props = { params: Promise<{ slug: string }> }
+
+async function load(slug: string) {
+  const payload = await getPayloadClient()
+  const find = (collection: 'galleries' | 'exhibitions' | 'pages') =>
+    payload.find({ collection, where: { slug: { equals: slug } }, limit: 1, depth: 3 }).then((r) => r.docs[0])
+
+  const gallery = await find('galleries')
+  if (gallery) return { kind: 'gallery' as const, doc: gallery as any, payload }
+  const exhibition = await find('exhibitions')
+  if (exhibition) return { kind: 'exhibition' as const, doc: exhibition as any, payload }
+  const page = await find('pages')
+  if (page) return { kind: 'page' as const, doc: page as any, payload }
+  return null
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const r = await load(slug)
+  if (!r) return {}
+  return { title: r.doc.title, description: r.doc.metaDescription || undefined }
+}
+
+function Title({ title, sub }: { title: string; sub?: string | null }) {
+  return (
+    <header className="mb-8 text-center">
+      <h1 className="text-4xl tracking-wide">{title}</h1>
+      {sub && <p className="mt-2 text-lg italic">{sub}</p>}
+    </header>
+  )
+}
+
+function Card({ href, title, sub, cover }: { href: string; title: string; sub?: string; cover: any }) {
+  const p = toPhoto(cover)
+  return (
+    <Link href={href} className="group block">
+      {p ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={p.src} alt={p.alt || title} loading="lazy" className="aspect-[4/3] w-full object-cover transition group-hover:opacity-90" />
+      ) : (
+        <div className="aspect-[4/3] w-full bg-neutral-100" />
+      )}
+      <h2 className="mt-2 text-xl group-hover:underline">{title}</h2>
+      {sub && <p className="text-sm text-neutral-600">{sub}</p>}
+    </Link>
+  )
+}
+
+export default async function DynamicPage({ params }: Props) {
+  const { slug } = await params
+  const r = await load(slug)
+  if (!r) notFound()
+  const { kind, doc, payload } = r
+
+  // ---- Gallery pages (/jewish-art, /abstract-art) ----
+  if (kind === 'gallery') {
+    const works = await payload.find({
+      collection: 'artwork',
+      where: { gallery: { equals: doc.id } },
+      sort: 'sortOrder',
+      limit: 200,
+      depth: 2,
+    })
+    const items = works.docs as any[]
+    const gridPhotos = [
+      ...items.flatMap((a) => {
+        const list = (a.photos || []).map((p: any) => toPhoto(p.image, a.title)).filter(Boolean)
+        return list.map((p: any) => ({ ...p, sold: a.sold }))
+      }),
+      ...photos(doc.photos).map((p) => ({ ...p, sold: false })),
+    ]
+    return (
+      <>
+        <Title title={doc.title} />
+        <div className="mx-auto mb-8 max-w-3xl"><RichText data={doc.intro} /></div>
+        <Lightbox photos={gridPhotos} sold={gridPhotos.map((p: any) => Boolean(p.sold))} />
+        {items.length > 0 && (
+          <div className="mt-12 space-y-10">
+            {items.filter((a) => a.description).map((a) => (
+              <section key={a.id}>
+                <h2 className="text-2xl">{a.title}{a.sold && <span className="ml-3 text-sm uppercase">Sold</span>}</h2>
+                <RichText data={a.description} />
+              </section>
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
+
+  // ---- Exhibition pages ----
+  if (kind === 'exhibition') {
+    const works = await payload.find({ collection: 'artwork', where: { exhibitions: { contains: doc.id } }, sort: 'sortOrder', limit: 200, depth: 2 })
+    const items = works.docs as any[]
+    const grid = [
+      ...photos(doc.photos),
+      ...items.flatMap((a) => (a.photos || []).map((p: any) => toPhoto(p.image, a.title)).filter(Boolean)),
+    ]
+    return (
+      <>
+        <Title title={doc.title} sub={[doc.dateLabel, doc.venue].filter(Boolean).join(' · ')} />
+        {doc.comingSoon ? (
+          <div className="py-16 text-center text-2xl"><RichText data={doc.comingSoonMessage} /></div>
+        ) : (
+          <>
+            <div className="mx-auto mb-8 max-w-3xl"><RichText data={doc.description} /></div>
+            <Lightbox photos={grid} />
+            <div className="mt-12 space-y-10">
+              {items.filter((a) => a.description).map((a) => (
+                <section key={a.id}>
+                  <h2 className="text-2xl">{a.title}{a.sold && <span className="ml-3 text-sm uppercase">Sold</span>}</h2>
+                  <RichText data={a.description} />
+                </section>
+              ))}
+            </div>
+          </>
+        )}
+      </>
+    )
+  }
+
+  // ---- Generic pages (about, shofar, gallery, exhibitions, faq, contact) ----
+  const sections = (doc.sections || []) as any[]
+  const sectionsView = sections.map((s, i) => (
+    <section key={i} className="mx-auto mb-10 max-w-3xl">
+      {s.heading && <h2 className="mb-3 text-2xl">{s.heading}</h2>}
+      <RichText data={s.body} />
+      {s.photos?.length > 0 && <div className="mt-6"><Lightbox photos={photos(s.photos)} /></div>}
+    </section>
+  ))
+
+  if (slug === 'gallery') {
+    const g = await payload.find({ collection: 'galleries', sort: 'sortOrder', depth: 1 })
+    return (
+      <>
+        <Title title={doc.title} sub={doc.subtitle} />
+        {sectionsView}
+        <div className="grid gap-8 md:grid-cols-2">
+          {g.docs.map((x: any) => <Card key={x.id} href={`/${x.slug}`} title={x.title} cover={x.cover} />)}
+        </div>
+      </>
+    )
+  }
+
+  if (slug === 'exhibitions') {
+    const e = await payload.find({ collection: 'exhibitions', sort: 'sortOrder', depth: 1 })
+    return (
+      <>
+        <Title title={doc.title} sub={doc.subtitle} />
+        {sectionsView}
+        <div className="grid gap-8 md:grid-cols-3">
+          {e.docs.map((x: any) => <Card key={x.id} href={`/${x.slug}`} title={x.title} sub={x.dateLabel} cover={x.cover} />)}
+        </div>
+      </>
+    )
+  }
+
+  if (slug === 'faq') {
+    const f = await payload.find({ collection: 'faqs', sort: 'sortOrder', limit: 100 })
+    return (
+      <>
+        <Title title={doc.title} sub={doc.subtitle} />
+        {sectionsView}
+        <div className="mx-auto max-w-3xl divide-y divide-neutral-200">
+          {f.docs.map((q: any) => (
+            <details key={q.id} className="py-4">
+              <summary className="cursor-pointer text-lg">{q.question}</summary>
+              <div className="mt-3"><RichText data={q.answer} /></div>
+            </details>
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  if (slug === 'contact') {
+    return (
+      <>
+        <Title title={doc.title} sub={doc.subtitle} />
+        {sectionsView}
+        <div className="mx-auto max-w-xl"><ContactForm /></div>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <Title title={doc.title} sub={doc.subtitle} />
+      {sectionsView}
+    </>
+  )
+}
