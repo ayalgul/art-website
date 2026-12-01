@@ -199,7 +199,8 @@ for (const b of authBlocks.filter((x) => x.i > authIntroIdx && x.tag === 'h1')) 
   if (/^sold$/i.test(t)) { if (cur) cur.sold = true; continue }
   if (t.length <= 45) { cur = { title: titleCase(t), sold: false, descIdx: b.i }; works.push(cur); continue }
   // long text = description. The first painting has title + "Sold" + description in one block.
-  const merged = !cur || cur.description ? t.match(/^(.{3,40}?)\s+Sold\s+(.+)$/s) : null
+  const merged: RegExpMatchArray | null = !cur || cur.description ? t.match(/^(.{3,40}?)\s+Sold\s+(.+)$/s) : null
+ 
   if (merged && (!cur || cur.description)) { cur = { title: titleCase(merged[1]), description: merged[2], sold: true, descIdx: b.i }; works.push(cur); continue }
   if (!cur) continue
   const sold = /^sold\s+/i.test(t)
