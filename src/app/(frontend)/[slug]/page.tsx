@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { getPayloadClient, photos, toPhoto } from '@/lib/payload'
 import { RichText } from '@/components/RichText'
 import { Lightbox } from '@/components/Lightbox'
+import { HomeGallery } from '@/components/HomeGallery'
 import { AboutPhotoCarousel } from '@/components/AboutPhotoCarousel'
 import { ContactForm } from '@/components/ContactForm'
 
@@ -82,8 +83,42 @@ export default async function DynamicPage({ params }: Props) {
       <>
         <Title title={doc.title} />
         <div className="mx-auto mb-8 max-w-3xl"><RichText data={doc.intro} /></div>
-        <Lightbox photos={gridPhotos} sold={gridPhotos.map((p: any) => Boolean(p.sold))} />
-        {items.length > 0 && (
+        {slug === 'jewish-art' ? (
+          <div className="biblical-art-gallery">
+            {items.map((artwork) => {
+              const artworkPhotos = (artwork.photos || [])
+                .map((photo: any) => toPhoto(photo.image))
+                .filter(Boolean)
+
+              return artworkPhotos.length ? (
+                <section key={artwork.id} className="biblical-artwork-group">
+                  <div className="biblical-artwork-copy">
+                    <h2 className="biblical-artwork-title">
+                      {artwork.title}
+                      {artwork.sold && <span className="biblical-artwork-sold">Sold</span>}
+                    </h2>
+                    {artwork.description && (
+                      <div className="biblical-artwork-description">
+                        <RichText data={artwork.description} />
+                      </div>
+                    )}
+                  </div>
+                  <HomeGallery photos={artworkPhotos} />
+                </section>
+              ) : null
+            })}
+            {photos(doc.photos).map((photo, index) => (
+              <section key={`${photo.full}-${index}`} className="biblical-artwork-group">
+                <HomeGallery photos={[photo]} />
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className={slug === 'abstract-art' ? 'abstract-art-gallery' : undefined}>
+            <Lightbox photos={gridPhotos} sold={gridPhotos.map((p: any) => Boolean(p.sold))} />
+          </div>
+        )}
+        {slug !== 'jewish-art' && items.length > 0 && (
           <div className="mt-12 space-y-10">
             {items.filter((a) => a.description).map((a) => (
               <section key={a.id}>
