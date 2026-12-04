@@ -192,3 +192,207 @@ body { @apply bg-white text-neutral-900 font-serif; }
     margin-top: 1.25rem;
   }
 }
+
+body:has(.about-page) > footer {
+  display: none;
+}
+
+body:has(.about-page) main {
+  max-width: none;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.about-page {
+  display: flex;
+  justify-content: center;
+  min-height: calc(100svh - 2.5rem);
+  margin-top: -2.5rem;
+  padding: clamp(3rem, 12vh, 7rem) 1rem 3rem;
+  background-color: #111827;
+  background-position: center;
+  background-size: cover;
+}
+
+.about-panel {
+  width: min(100%, 51rem);
+  height: fit-content;
+  padding: 1rem 1.1rem 1.5rem;
+  background: rgb(255 255 255 / 89%);
+  color: #242424;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.about-title {
+  margin: 0 0 0.75rem;
+  color: #555;
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.about-statement {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(10rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.about-statement-copy {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.about-statement-copy .prose-art > * + * {
+  margin-top: 0.9rem;
+}
+
+.about-statement-copy .prose-art p {
+  text-indent: 1rem;
+}
+
+.about-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 0.53;
+  background: #e8e5e0;
+}
+
+.about-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-photo-previous,
+.about-photo-next {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 2.5rem;
+  height: 3rem;
+  transform: translateY(-50%);
+  place-items: center;
+  background: rgb(0 0 0 / 8%);
+  color: white;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 75%);
+}
+
+.about-photo-previous {
+  left: 0;
+}
+
+.about-photo-next {
+  right: 0;
+}
+
+.about-biography {
+  margin-top: 2rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.about-biography h2,
+.about-additional-section h2 {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.about-biography .prose-art > * + * {
+  margin-top: 0.75rem;
+}
+
+.about-additional-section {
+  margin-top: 2rem;
+}
+
+.gallery-categories {
+  display: flex;
+  max-width: 38rem;
+  flex-direction: column;
+  gap: 6.875rem;
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.gallery-category {
+  display: grid;
+  grid-template-columns: minmax(0, 2.6fr) minmax(8rem, 1fr);
+  gap: 3.5rem;
+  align-items: center;
+  color: #242424;
+  text-decoration: none;
+}
+
+.gallery-category-reverse {
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2.6fr);
+}
+
+.gallery-category-reverse .gallery-category-image {
+  grid-column: 2;
+}
+
+.gallery-category-reverse .gallery-category-title {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.gallery-category-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #f1efeb;
+  object-fit: cover;
+}
+
+.gallery-category-title {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .about-page {
+    padding: 2rem 0.75rem;
+  }
+
+  .about-panel {
+    padding: 1rem 0.9rem 1.25rem;
+  }
+
+  .about-statement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-photo {
+    width: min(100%, 17rem);
+    margin: 0 auto;
+  }
+
+  .gallery-categories {
+    gap: 3.5rem;
+    padding: 0;
+  }
+
+  .gallery-category,
+  .gallery-category-reverse {
+    grid-template-columns: minmax(0, 1.65fr) minmax(5.5rem, 1fr);
+    gap: 1rem;
+  }
+
+  .gallery-category-title {
+    font-size: clamp(1.1rem, 5vw, 1.4rem);
+  }
+}

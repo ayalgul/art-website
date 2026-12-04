@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { getPayloadClient, photos, toPhoto } from '@/lib/payload'
 import { RichText } from '@/components/RichText'
 import { Lightbox } from '@/components/Lightbox'
+import { AboutPhotoCarousel } from '@/components/AboutPhotoCarousel'
 import { ContactForm } from '@/components/ContactForm'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -137,14 +138,72 @@ export default async function DynamicPage({ params }: Props) {
     </section>
   ))
 
+  if (slug === 'about') {
+    const statement = sections.find((section) => section.key === 'statement')
+    const biography = sections.find((section) => section.key === 'biography')
+    const profilePhotos = photos(biography?.photos)
+    const settings = await payload.findGlobal({ slug: 'site-settings' })
+    const additionalSections = sections.filter(
+      (section) => section.key !== 'statement' && section.key !== 'biography',
+    )
+
+    return (
+      <div
+        className="about-page"
+        style={profilePhotos[0] ? { backgroundImage: `url("${profilePhotos[0].full}")` } : undefined}
+      >
+        <article className="about-panel">
+          <h1 className="about-title">{settings.siteTitle || 'Evonne Michelle'}</h1>
+          <div className="about-statement">
+            <div className="about-statement-copy">
+              <RichText data={statement?.body} />
+            </div>
+            <AboutPhotoCarousel photos={profilePhotos} />
+          </div>
+          {biography && (
+            <section className="about-biography">
+              <h2>Bio</h2>
+              <RichText data={biography.body} />
+            </section>
+          )}
+          {additionalSections.map((section, index) => (
+            <section key={section.id || index} className="about-additional-section">
+              {section.heading && <h2>{section.heading}</h2>}
+              <RichText data={section.body} />
+              {section.photos?.length > 0 && (
+                <div className="mt-6"><Lightbox photos={photos(section.photos)} /></div>
+              )}
+            </section>
+          ))}
+        </article>
+      </div>
+    )
+  }
+
   if (slug === 'gallery') {
     const g = await payload.find({ collection: 'galleries', sort: 'sortOrder', depth: 1 })
     return (
       <>
-        <Title title={doc.title} sub={doc.subtitle} />
         {sectionsView}
-        <div className="grid gap-8 md:grid-cols-2">
-          {g.docs.map((x: any) => <Card key={x.id} href={`/${x.slug}`} title={x.title} cover={x.cover} />)}
+        <div className="gallery-categories">
+          {g.docs.map((x: any, index: number) => {
+            const cover = toPhoto(x.cover)
+            return (
+              <Link
+                key={x.id}
+                href={`/${x.slug}`}
+                className={`gallery-category${index % 2 ? ' gallery-category-reverse' : ''}`}
+              >
+                {cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="gallery-category-image" src={cover.src} alt={cover.alt || x.title} loading="lazy" />
+                ) : (
+                  <div className="gallery-category-image" />
+                )}
+                <h2 className="gallery-category-title">{x.title}</h2>
+              </Link>
+            )
+          })}
         </div>
       </>
     )
