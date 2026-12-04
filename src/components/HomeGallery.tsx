@@ -22,9 +22,9 @@ export function HomeGallery({
     <div className="home-gallery">
       {captionPosition === 'top' && activePhoto.caption && (
         <header className="home-gallery-heading">
-          <h2>
+          <h2 className="image-title">
             {activePhoto.caption}
-            {activePhoto.sold && <span className="home-gallery-sold">Sold</span>}
+            {activePhoto.sold && <span className="home-gallery-sold sold-indicator">Sold</span>}
           </h2>
           {activePhoto.description && <p>{activePhoto.description}</p>}
         </header>
@@ -59,7 +59,7 @@ export function HomeGallery({
         )}
       </div>
       {captionPosition === 'bottom' && activePhoto.caption && (
-        <p className="home-gallery-caption">{activePhoto.caption}</p>
+        <p className="home-gallery-caption image-title">{activePhoto.caption}</p>
       )}
       {photos.length > 1 && (
         <ul className="home-gallery-thumbnails" aria-label="Choose artwork">

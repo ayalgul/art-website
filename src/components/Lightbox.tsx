@@ -38,8 +38,8 @@ export function Lightbox({ photos, sold = [] }: { photos: Photo[]; sold?: boolea
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.src} alt={p.alt} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
             </button>
-            {sold[i] && <span className="absolute left-2 top-2 bg-black/70 px-2 py-0.5 text-xs uppercase tracking-wide text-white">Sold</span>}
-            {p.caption && <p className="mt-1 text-sm text-neutral-600">{p.caption}</p>}
+            {sold[i] && <span className="sold-indicator absolute left-2 top-2 bg-black/70 px-2 py-0.5 text-xs uppercase tracking-wide text-white">Sold</span>}
+            {p.caption && <p className="image-title mt-1 text-sm text-neutral-600">{p.caption}</p>}
           </li>
         ))}
       </ul>
@@ -63,7 +63,7 @@ export function Lightbox({ photos, sold = [] }: { photos: Photo[]; sold?: boolea
           <img src={cur.full} alt={cur.alt} className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
           <button className="absolute right-3 top-1/2 -translate-y-1/2 p-3 text-3xl text-white" onClick={(e) => { e.stopPropagation(); go(1) }} aria-label="Next">›</button>
           <button className="absolute right-4 top-4 p-2 text-2xl text-white" onClick={() => setOpen(null)} aria-label="Close">✕</button>
-          {cur.caption && <p className="absolute bottom-4 left-0 right-0 text-center text-white">{cur.caption}</p>}
+          {cur.caption && <p className="image-title absolute bottom-4 left-0 right-0 text-center text-white">{cur.caption}</p>}
         </div>
       )}
     </>

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { getPayloadClient, photos, toPhoto } from '@/lib/payload'
 import { HomeGallery } from '@/components/HomeGallery'
 
@@ -24,6 +25,7 @@ export default async function Home() {
       {artwork.length > 0 && (
         <section className="home-artwork" aria-label="Artwork">
           <HomeGallery photos={artwork} />
+          <Link href="/gallery" className="home-gallery-link">View Gallery</Link>
         </section>
       )}
       <section className="commission">

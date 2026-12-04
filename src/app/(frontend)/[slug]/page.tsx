@@ -57,7 +57,7 @@ function Card({ href, title, sub, cover }: { href: string; title: string; sub?: 
       ) : (
         <div className="aspect-[4/3] w-full bg-neutral-100" />
       )}
-      <h2 className="mt-2 text-xl group-hover:underline">{title}</h2>
+      <h2 className="image-title mt-2 text-xl group-hover:underline">{title}</h2>
       {sub && <p className="text-sm text-neutral-600">{sub}</p>}
     </Link>
   )
@@ -92,9 +92,8 @@ export default async function DynamicPage({ params }: Props) {
       { className: 'abstract-art-collage-last', photos: gridPhotos.slice(23) },
     ]
     return (
-      <>
+      <div className="home-copy-page">
         <Title title={doc.title} />
-        <div className="mx-auto mb-8 max-w-3xl"><RichText data={doc.intro} /></div>
         {slug === 'jewish-art' ? (
           <div className="biblical-art-gallery">
             {items.map((artwork) => {
@@ -105,15 +104,10 @@ export default async function DynamicPage({ params }: Props) {
               return artworkPhotos.length ? (
                 <section key={artwork.id} className="biblical-artwork-group">
                   <div className="biblical-artwork-copy">
-                    <h2 className="biblical-artwork-title">
+                    <h2 className="biblical-artwork-title image-title">
                       {artwork.title}
-                      {artwork.sold && <span className="biblical-artwork-sold">Sold</span>}
+                      {artwork.sold && <span className="biblical-artwork-sold sold-indicator">Sold</span>}
                     </h2>
-                    {artwork.description && (
-                      <div className="biblical-artwork-description">
-                        <RichText data={artwork.description} />
-                      </div>
-                    )}
                   </div>
                   <HomeGallery photos={artworkPhotos} />
                 </section>
@@ -154,15 +148,14 @@ export default async function DynamicPage({ params }: Props) {
         )}
         {slug !== 'jewish-art' && items.length > 0 && (
           <div className="mt-12 space-y-10">
-            {items.filter((a) => a.description).map((a) => (
+            {items.map((a) => (
               <section key={a.id}>
-                <h2 className="text-2xl">{a.title}{a.sold && <span className="ml-3 text-sm uppercase">Sold</span>}</h2>
-                <RichText data={a.description} />
+                <h2 className="image-title text-2xl">{a.title}{a.sold && <span className="sold-indicator ml-3 text-sm uppercase">Sold</span>}</h2>
               </section>
             ))}
           </div>
         )}
-      </>
+      </div>
     )
   }
 
@@ -221,7 +214,7 @@ export default async function DynamicPage({ params }: Props) {
       : introText
 
     return (
-      <>
+      <div className="home-copy-page">
         {isAuthenticity ? (
           <header className="authenticity-intro">
             <p className="authenticity-venue">{venueName}</p>
@@ -281,7 +274,7 @@ export default async function DynamicPage({ params }: Props) {
               <div className={`mt-12 space-y-10${isPomonaEclectic ? ' pomona-eclectic-descriptions' : ''}`}>
                 {items.filter((a) => a.description).map((a) => (
                   <section key={a.id}>
-                    <h2 className="text-2xl">{a.title}{a.sold && <span className="ml-3 text-sm uppercase">Sold</span>}</h2>
+                    <h2 className="image-title text-2xl">{a.title}{a.sold && <span className="sold-indicator ml-3 text-sm uppercase">Sold</span>}</h2>
                     <RichText data={a.description} />
                   </section>
                 ))}
@@ -289,7 +282,7 @@ export default async function DynamicPage({ params }: Props) {
             )}
           </>
         )}
-      </>
+      </div>
     )
   }
 
@@ -351,7 +344,7 @@ export default async function DynamicPage({ params }: Props) {
   if (slug === 'gallery') {
     const g = await payload.find({ collection: 'galleries', sort: 'sortOrder', depth: 1 })
     return (
-      <>
+      <div className="home-copy-page">
         {sectionsView}
         <div className="gallery-categories">
           {g.docs.map((x: any, index: number) => {
@@ -368,32 +361,32 @@ export default async function DynamicPage({ params }: Props) {
                 ) : (
                   <div className="gallery-category-image" />
                 )}
-                <h2 className="gallery-category-title">{x.title}</h2>
+                <h2 className="gallery-category-title image-title">{x.title}</h2>
               </Link>
             )
           })}
         </div>
-      </>
+      </div>
     )
   }
 
   if (slug === 'exhibitions') {
     const e = await payload.find({ collection: 'exhibitions', sort: 'sortOrder', depth: 1 })
     return (
-      <>
+      <div className="home-copy-page">
         <Title title={doc.title} sub={doc.subtitle} />
         {sectionsView}
         <div className="grid gap-8 md:grid-cols-3">
           {e.docs.map((x: any) => <Card key={x.id} href={`/${x.slug}`} title={x.title} sub={x.dateLabel} cover={x.cover} />)}
         </div>
-      </>
+      </div>
     )
   }
 
   if (slug === 'faq') {
     const f = await payload.find({ collection: 'faqs', sort: 'sortOrder', limit: 100 })
     return (
-      <>
+      <div className="home-copy-page">
         <Title title={doc.title} sub={doc.subtitle} />
         {sectionsView}
         <div className="faq-list mx-auto max-w-3xl">
@@ -404,16 +397,25 @@ export default async function DynamicPage({ params }: Props) {
             </section>
           ))}
         </div>
-      </>
+      </div>
     )
   }
 
   if (slug === 'contact') {
     return (
-      <div className="contact-page">
+      <div className="home-copy-page contact-page">
         <Title title={doc.title} sub={doc.subtitle} />
         {sectionsView}
         <div className="mx-auto max-w-xl"><ContactForm /></div>
+      </div>
+    )
+  }
+
+  if (slug === 'shofar') {
+    return (
+      <div className="home-copy-page">
+        <Title title={doc.title} sub={doc.subtitle} />
+        {sectionsView}
       </div>
     )
   }

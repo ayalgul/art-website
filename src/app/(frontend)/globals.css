@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 body { @apply bg-white text-neutral-900 font-serif; }
+main p:not(.image-title) { text-indent: 1rem; }
 .prose-art h2 { @apply text-2xl; }
 .prose-art h3 { @apply text-xl; }
 .prose-art a { @apply underline; }
@@ -15,28 +16,65 @@ body { @apply bg-white text-neutral-900 font-serif; }
 
 .site-title {
   display: block;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  letter-spacing: 0.08em;
+  color: #515464;
+  font-family: var(--font-elegant-script), "Segoe Script", cursive;
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1.15;
+  text-transform: none;
 }
 
 .site-tagline {
-  margin-top: 0.5rem;
-  color: #71655c;
-  font-size: 0.9rem;
-  font-style: italic;
-  letter-spacing: 0.18em;
+  margin-top: 0.25rem;
+  color: #515464;
+  font-family: Raleway, Avenir, "Helvetica Neue", Arial, sans-serif;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
   text-transform: uppercase;
 }
 
 .site-nav {
-  margin-top: 1.5rem;
+  max-width: 540px;
+  margin: 24px auto 0;
+  background: #f3f3f3;
+}
+
+.site-nav > ul {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 0;
+}
+
+.site-nav > ul > li > a {
+  padding: 6px 4px;
+  color: #111;
+  font-family: Raleway, "Arial Narrow", Avenir, "Helvetica Neue", Arial, sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-nav > ul > li > a.site-nav-active,
+.site-nav > ul > li > ul > li > a.site-nav-active {
+  color: #fff;
+  background: #000;
 }
 
 .home-page {
   display: flex;
   flex-direction: column;
   gap: clamp(3rem, 8vw, 6rem);
+  color: #625a54;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  letter-spacing: 0.01em;
   text-align: center;
 }
 
@@ -46,28 +84,37 @@ body { @apply bg-white text-neutral-900 font-serif; }
 }
 
 .home-intro h1 {
-  font-size: 28px;
-  letter-spacing: 0.06em;
-  line-height: 1.1;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .home-tagline {
-  margin-top: 1.25rem;
-  color: #71655c;
-  font-size: 20px;
-  font-style: italic;
-  letter-spacing: 0.03em;
+  margin-top: 1rem;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .home-statement {
-  max-width: 46rem;
-  margin: 2rem auto 0;
-  font-size: 20px;
-  line-height: 1.9;
+  max-width: 540px;
+  margin: 1rem auto 0;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .home-artwork {
   width: 100%;
+}
+
+.home-gallery-link {
+  display: inline-block;
+  margin-top: 1.75rem;
+  color: inherit;
+  font-size: 33px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: underline;
 }
 
 .home-gallery {
@@ -117,8 +164,16 @@ body { @apply bg-white text-neutral-900 font-serif; }
 
 .home-gallery-caption {
   margin-top: 0.75rem;
-  color: #71655c;
+  color: inherit;
   font-size: 0.95rem;
+}
+
+.image-title {
+  font-weight: 700;
+}
+
+.sold-indicator {
+  font-style: italic;
 }
 
 .home-gallery-thumbnails {
@@ -157,23 +212,23 @@ body { @apply bg-white text-neutral-900 font-serif; }
 }
 
 .home-instagram h2 {
-  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-size: 17px;
   font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .commission h2 {
-  font-size: 28px;
+  font-size: 17px;
   font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .commission p {
   margin-top: 1.25rem;
-  font-size: 20px;
-  line-height: 1.9;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .commission a,
@@ -185,12 +240,6 @@ body { @apply bg-white text-neutral-900 font-serif; }
 
 .home-instagram {
   margin-top: -2rem;
-}
-
-@media (max-width: 767px) {
-  .site-nav {
-    margin-top: 1.25rem;
-  }
 }
 
 body:has(.about-page) > footer {
@@ -206,8 +255,12 @@ body:has(.about-page) main {
 .about-page {
   display: flex;
   justify-content: center;
+  width: 92%;
+  max-width: 95rem;
   min-height: calc(100svh - 2.5rem);
   margin-top: -2.5rem;
+  margin-right: auto;
+  margin-left: auto;
   padding: clamp(3rem, 12vh, 7rem) 1rem 3rem;
   background-color: #111827;
   background-position: center;
@@ -219,18 +272,23 @@ body:has(.about-page) main {
   height: fit-content;
   padding: 1rem 1.1rem 1.5rem;
   background: rgb(255 255 255 / 89%);
-  color: #242424;
-  font-family: Arial, Helvetica, sans-serif;
+  color: #625a54;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.16px;
+  line-height: 1.35;
 }
 
 .about-title {
   margin: 0 0 0.75rem;
-  color: #555;
-  font-family: "Segoe Script", "Brush Script MT", cursive;
-  font-size: clamp(2rem, 4vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.2;
+  color: #515464;
+  font-family: "Great Vibes", "Great Vibes Fallback", "Segoe Script", cursive;
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
   text-align: center;
+  text-transform: none;
 }
 
 .about-statement {
@@ -241,16 +299,29 @@ body:has(.about-page) main {
 }
 
 .about-statement-copy {
-  font-size: 0.82rem;
-  line-height: 1.5;
+  font-size: inherit;
+}
+
+.about-panel .prose-art {
+  line-height: 1.35;
+}
+
+.about-panel .prose-art h1,
+.about-panel .prose-art h2 {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.about-panel .prose-art h3 {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
 }
 
 .about-statement-copy .prose-art > * + * {
   margin-top: 0.9rem;
-}
-
-.about-statement-copy .prose-art p {
-  text-indent: 1rem;
 }
 
 .about-photo {
@@ -295,17 +366,17 @@ body:has(.about-page) main {
 
 .about-biography {
   margin-top: 2rem;
-  font-size: 0.82rem;
-  line-height: 1.5;
   text-align: center;
 }
 
 .about-biography h2,
 .about-additional-section h2 {
   margin-bottom: 1rem;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
   text-align: center;
+  text-transform: uppercase;
 }
 
 .about-biography .prose-art > * + * {
@@ -549,7 +620,6 @@ body:has(.about-page) main {
 .authenticity-intro {
   max-width: 38rem;
   margin: 3rem auto 1rem;
-  color: #252a30;
   text-align: center;
 }
 
@@ -623,7 +693,6 @@ body:has(.about-page) main {
 .authenticity-artwork-gallery .home-gallery-heading {
   max-width: 48rem;
   margin: 0 auto 1.25rem;
-  color: #252a30;
   text-align: center;
 }
 
@@ -685,10 +754,6 @@ body:has(.about-page) main {
 
 .contact-page .contact-section h2 {
   margin-bottom: 1.75rem;
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .contact-page .contact-section .prose-art {
@@ -696,8 +761,12 @@ body:has(.about-page) main {
 }
 
 .contact-page .contact-section-primary .prose-art > p:first-child {
-  font-weight: 600;
   text-align: center;
+}
+
+.contact-page .contact-section-primary .prose-art > p:last-child {
+  text-align: center;
+  text-indent: 0;
 }
 
 .contact-page form > button {
@@ -718,6 +787,74 @@ body:has(.about-page) main {
   margin-top: 0.6rem;
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+.home-copy-page {
+  color: #625a54;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.16px;
+  line-height: 1.35;
+}
+
+.home-copy-page h1,
+.home-copy-page h2 {
+  color: inherit;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.home-copy-page h3 {
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: 1.35;
+}
+
+.home-copy-page p,
+.home-copy-page .prose-art {
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.home-copy-page a {
+  color: inherit;
+  font-family: inherit;
+}
+
+.home-copy-page .image-title {
+  font-weight: 700;
+}
+
+.home-copy-page .authenticity-artwork-gallery .home-gallery-heading h2 {
+  color: inherit;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: inherit;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.home-copy-page .authenticity-artwork-gallery .home-gallery-heading p {
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: 1.35;
 }
 
 @media (max-width: 640px) {
