@@ -27,7 +27,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
       <body>
         <Header items={items} title={settings.siteTitle || 'Evonne Michelle'} />
         <main className="mx-auto max-w-6xl px-4 py-10">{children}</main>
-        <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-neutral-600">
+        <footer className="mx-auto max-w-6xl px-4 py-10 text-center text-sm text-neutral-600">
           {settings.footerText || `© ${new Date().getFullYear()} Evonne Michelle`}
           {settings.instagramUrl && (
             <> · <a href={settings.instagramUrl} className="underline" rel="noopener noreferrer" target="_blank">Instagram</a></>

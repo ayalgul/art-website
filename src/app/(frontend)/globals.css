@@ -858,6 +858,12 @@ body:has(.about-page) main {
 }
 
 @media (max-width: 640px) {
+  .abstract-art-page,
+  .biblical-art-gallery,
+  .authenticity-artwork-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .abstract-art-collage ul,
   .abstract-art-collage-last ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
