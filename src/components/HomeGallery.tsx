@@ -2,7 +2,13 @@
 import { useState } from 'react'
 import type { Photo } from '@/lib/payload'
 
-export function HomeGallery({ photos }: { photos: Photo[] }) {
+export function HomeGallery({
+  photos,
+  captionPosition = 'bottom',
+}: {
+  photos: Photo[]
+  captionPosition?: 'top' | 'bottom'
+}) {
   const [activeIndex, setActiveIndex] = useState(0)
   const activePhoto = photos[activeIndex]
 
@@ -14,6 +20,15 @@ export function HomeGallery({ photos }: { photos: Photo[] }) {
 
   return (
     <div className="home-gallery">
+      {captionPosition === 'top' && activePhoto.caption && (
+        <header className="home-gallery-heading">
+          <h2>
+            {activePhoto.caption}
+            {activePhoto.sold && <span className="home-gallery-sold">Sold</span>}
+          </h2>
+          {activePhoto.description && <p>{activePhoto.description}</p>}
+        </header>
+      )}
       <div className="home-gallery-viewer" role="group" aria-label="Featured artwork">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -43,7 +58,9 @@ export function HomeGallery({ photos }: { photos: Photo[] }) {
           </>
         )}
       </div>
-      {activePhoto.caption && <p className="home-gallery-caption">{activePhoto.caption}</p>}
+      {captionPosition === 'bottom' && activePhoto.caption && (
+        <p className="home-gallery-caption">{activePhoto.caption}</p>
+      )}
       {photos.length > 1 && (
         <ul className="home-gallery-thumbnails" aria-label="Choose artwork">
           {photos.map((photo, index) => (

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { Photo } from '@/lib/payload'
 
 export function AboutPhotoCarousel({ photos }: { photos: Photo[] }) {
-  const [activeIndex, setActiveIndex] = useState(() => (photos.length > 1 ? 1 : 0))
+  const [activeIndex, setActiveIndex] = useState(0)
   const currentPhoto = photos[activeIndex]
 
   if (!currentPhoto) return null

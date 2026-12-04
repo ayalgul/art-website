@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getPayloadClient, photos, toPhoto } from '@/lib/payload'
+import { getPayloadClient, photos, toPhoto, type Photo } from '@/lib/payload'
 import { RichText } from '@/components/RichText'
 import { Lightbox } from '@/components/Lightbox'
 import { HomeGallery } from '@/components/HomeGallery'
@@ -9,6 +9,13 @@ import { AboutPhotoCarousel } from '@/components/AboutPhotoCarousel'
 import { ContactForm } from '@/components/ContactForm'
 
 type Props = { params: Promise<{ slug: string }> }
+
+function richTextToText(node: any): string {
+  if (Array.isArray(node)) return node.map(richTextToText).join('')
+  if (!node || typeof node !== 'object') return ''
+  if (node.type === 'text') return node.text || ''
+  return richTextToText(node.children || node.root)
+}
 
 async function load(slug: string) {
   const payload = await getPayloadClient()
@@ -136,27 +143,123 @@ export default async function DynamicPage({ params }: Props) {
   if (kind === 'exhibition') {
     const works = await payload.find({ collection: 'artwork', where: { exhibitions: { contains: doc.id } }, sort: 'sortOrder', limit: 200, depth: 2 })
     const items = works.docs as any[]
-    const grid = [
-      ...photos(doc.photos),
-      ...items.flatMap((a) => (a.photos || []).map((p: any) => toPhoto(p.image, a.title)).filter(Boolean)),
-    ]
+    const openingPhotos = photos(doc.photos)
+    const openingFeaturePhotos = openingPhotos.slice(0, 3)
+    const additionalOpeningPhotos = openingPhotos.slice(3)
+    const artworkGroups = items
+      .map((artwork) => {
+        const description = richTextToText(artwork.description).trim()
+        const artworkPhotos: Photo[] = []
+        for (const photo of artwork.photos || []) {
+          const normalizedPhoto = toPhoto(photo.image, artwork.title)
+          if (normalizedPhoto) {
+            artworkPhotos.push({
+              ...normalizedPhoto,
+              description,
+              sold: Boolean(artwork.sold),
+            })
+          }
+        }
+
+        return {
+          id: artwork.id,
+          title: artwork.title,
+          photos: artworkPhotos,
+        }
+      })
+      .filter((group) => group.photos.length > 0)
+    const magenDavidTitles = new Set(['Magen David in Blue', 'Magen David in Bronze'])
+    let includedMagenDavid = false
+    const authenticityGalleries = artworkGroups.flatMap((group) => {
+      if (!magenDavidTitles.has(group.title)) return [group]
+      if (includedMagenDavid) return []
+      includedMagenDavid = true
+      return [{
+        id: 'magen-david-collection',
+        title: 'Magen David Collection',
+        photos: artworkGroups
+          .filter((artwork) => magenDavidTitles.has(artwork.title))
+          .flatMap((artwork) => artwork.photos),
+      }]
+    })
+    const artworkPhotos = items.flatMap((a) => (a.photos || []).map((p: any) => toPhoto(p.image, a.title)).filter(Boolean))
+    const grid = [...openingPhotos, ...artworkPhotos]
+    const isAuthenticity = slug === '2020-21-show'
+    const isPomonaEclectic = slug === 'pomona-eclectic'
+    const introText = isAuthenticity ? richTextToText(doc.description).trim() : ''
+    const venueName = doc.venue.startsWith('The ') ? doc.venue : `The ${doc.venue}`
+    const introPrefix = `${venueName} PRESENTS "${doc.title.toUpperCase()}"`
+    const introSubtitle = introText.startsWith(introPrefix)
+      ? introText.slice(introPrefix.length).trim()
+      : introText
+
     return (
       <>
-        <Title title={doc.title} sub={[doc.dateLabel, doc.venue].filter(Boolean).join(' · ')} />
+        {isAuthenticity ? (
+          <header className="authenticity-intro">
+            <p className="authenticity-venue">{venueName}</p>
+            <p className="authenticity-presents">Presents</p>
+            <h1>"{doc.title}"</h1>
+            <p className="authenticity-subtitle">{introSubtitle}</p>
+          </header>
+        ) : (
+          <Title title={doc.title} sub={[doc.dateLabel, doc.venue].filter(Boolean).join(' · ')} />
+        )}
         {doc.comingSoon ? (
           <div className="py-16 text-center text-2xl"><RichText data={doc.comingSoonMessage} /></div>
         ) : (
           <>
-            <div className="mx-auto mb-8 max-w-3xl"><RichText data={doc.description} /></div>
-            <Lightbox photos={grid} />
-            <div className="mt-12 space-y-10">
-              {items.filter((a) => a.description).map((a) => (
-                <section key={a.id}>
-                  <h2 className="text-2xl">{a.title}{a.sold && <span className="ml-3 text-sm uppercase">Sold</span>}</h2>
-                  <RichText data={a.description} />
-                </section>
-              ))}
-            </div>
+            {isAuthenticity ? (
+              <>
+                <div className="authenticity-opening-gallery">
+                  {openingFeaturePhotos.map((photo, index) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={`${photo.full}-${index}`}
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ))}
+                </div>
+                {additionalOpeningPhotos.length > 0 && (
+                  <div className="authenticity-additional-opening-gallery">
+                    <HomeGallery photos={additionalOpeningPhotos} />
+                  </div>
+                )}
+                <div className="authenticity-artwork-gallery">
+                  {authenticityGalleries.map((group) => (
+                    <section key={group.id}>
+                      <HomeGallery photos={group.photos} captionPosition="top" />
+                    </section>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={`mx-auto mb-8 max-w-3xl${isPomonaEclectic ? ' pomona-eclectic-copy' : ''}`}>
+                  <RichText data={doc.description} />
+                </div>
+                {isPomonaEclectic ? (
+                  <div className="pomona-eclectic-gallery">
+                    <HomeGallery photos={grid} />
+                  </div>
+                ) : (
+                  <Lightbox photos={grid} />
+                )}
+              </>
+            )}
+            {!isAuthenticity && (
+              <div className={`mt-12 space-y-10${isPomonaEclectic ? ' pomona-eclectic-descriptions' : ''}`}>
+                {items.filter((a) => a.description).map((a) => (
+                  <section key={a.id}>
+                    <h2 className="text-2xl">{a.title}{a.sold && <span className="ml-3 text-sm uppercase">Sold</span>}</h2>
+                    <RichText data={a.description} />
+                  </section>
+                ))}
+              </div>
+            )}
           </>
         )}
       </>
@@ -193,7 +296,7 @@ export default async function DynamicPage({ params }: Props) {
             <div className="about-statement-copy">
               <RichText data={statement?.body} />
             </div>
-            <AboutPhotoCarousel photos={profilePhotos} />
+            <AboutPhotoCarousel photos={profilePhotos.slice(1)} />
           </div>
           {biography && (
             <section className="about-biography">

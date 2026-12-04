@@ -6,7 +6,16 @@ export const getPayloadClient = () => getPayload({ config })
 type Img = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null;
   sizes?: Record<string, { url?: string | null; width?: number | null } | undefined> } | number | string | null | undefined
 
-export type Photo = { src: string; full: string; alt: string; caption?: string; w?: number; h?: number }
+export type Photo = {
+  src: string
+  full: string
+  alt: string
+  caption?: string
+  description?: string
+  sold?: boolean
+  w?: number
+  h?: number
+}
 
 /** Normalize a Payload upload value into display + full-size URLs. */
 export function toPhoto(img: Img, caption?: string | null): Photo | null {
