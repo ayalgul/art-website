@@ -86,6 +86,11 @@ export default async function DynamicPage({ params }: Props) {
       }),
       ...photos(doc.photos).map((p) => ({ ...p, sold: false })),
     ]
+    const abstractArtCollageGroups = [
+      { className: 'abstract-art-collage-one', photos: gridPhotos.slice(11, 17) },
+      { className: 'abstract-art-collage-two', photos: gridPhotos.slice(17, 23) },
+      { className: 'abstract-art-collage-last', photos: gridPhotos.slice(23) },
+    ]
     return (
       <>
         <Title title={doc.title} />
@@ -120,10 +125,32 @@ export default async function DynamicPage({ params }: Props) {
               </section>
             ))}
           </div>
-        ) : (
-          <div className={slug === 'abstract-art' ? 'abstract-art-gallery' : undefined}>
-            <Lightbox photos={gridPhotos} sold={gridPhotos.map((p: any) => Boolean(p.sold))} />
+        ) : slug === 'abstract-art' ? (
+          <div className="abstract-art-page">
+            {gridPhotos.length > 0 && (
+              <div className="abstract-art-gallery">
+                <Lightbox
+                  photos={gridPhotos.slice(0, 6)}
+                  sold={gridPhotos.slice(0, 6).map((photo: any) => Boolean(photo.sold))}
+                />
+              </div>
+            )}
+            {gridPhotos.length > 6 && (
+              <div className="abstract-art-carousel">
+                <HomeGallery photos={gridPhotos.slice(6, 11)} />
+              </div>
+            )}
+            {abstractArtCollageGroups.map((group) => group.photos.length > 0 ? (
+              <div key={group.className} className={`abstract-art-collage ${group.className}`}>
+                <Lightbox
+                  photos={group.photos}
+                  sold={group.photos.map((photo: any) => Boolean(photo.sold))}
+                />
+              </div>
+            ) : null)}
           </div>
+        ) : (
+          <Lightbox photos={gridPhotos} sold={gridPhotos.map((p: any) => Boolean(p.sold))} />
         )}
         {slug !== 'jewish-art' && items.length > 0 && (
           <div className="mt-12 space-y-10">
@@ -269,7 +296,10 @@ export default async function DynamicPage({ params }: Props) {
   // ---- Generic pages (about, shofar, gallery, exhibitions, faq, contact) ----
   const sections = (doc.sections || []) as any[]
   const sectionsView = sections.map((s, i) => (
-    <section key={i} className="mx-auto mb-10 max-w-3xl">
+    <section
+      key={i}
+      className={`mx-auto mb-10 max-w-3xl${slug === 'contact' ? ` contact-section${i === 0 ? ' contact-section-primary' : ''}` : ''}`}
+    >
       {s.heading && <h2 className="mb-3 text-2xl">{s.heading}</h2>}
       <RichText data={s.body} />
       {s.photos?.length > 0 && <div className="mt-6"><Lightbox photos={photos(s.photos)} /></div>}
@@ -366,12 +396,12 @@ export default async function DynamicPage({ params }: Props) {
       <>
         <Title title={doc.title} sub={doc.subtitle} />
         {sectionsView}
-        <div className="mx-auto max-w-3xl divide-y divide-neutral-200">
+        <div className="faq-list mx-auto max-w-3xl">
           {f.docs.map((q: any) => (
-            <details key={q.id} className="py-4">
-              <summary className="cursor-pointer text-lg">{q.question}</summary>
-              <div className="mt-3"><RichText data={q.answer} /></div>
-            </details>
+            <section key={q.id} className="faq-item">
+              <h2 className="faq-question">{q.question}</h2>
+              <RichText data={q.answer} className="faq-answer" />
+            </section>
           ))}
         </div>
       </>
@@ -380,11 +410,11 @@ export default async function DynamicPage({ params }: Props) {
 
   if (slug === 'contact') {
     return (
-      <>
+      <div className="contact-page">
         <Title title={doc.title} sub={doc.subtitle} />
         {sectionsView}
         <div className="mx-auto max-w-xl"><ContactForm /></div>
-      </>
+      </div>
     )
   }
 
