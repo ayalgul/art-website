@@ -7,3 +7,182 @@ body { @apply bg-white text-neutral-900 font-serif; }
 .prose-art h3 { @apply text-xl; }
 .prose-art a { @apply underline; }
 .prose-art ul { @apply list-disc pl-6; }
+
+.site-header-inner {
+  position: relative;
+  text-align: center;
+}
+
+.site-title {
+  display: block;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+}
+
+.site-tagline {
+  margin-top: 0.5rem;
+  color: #71655c;
+  font-size: 0.9rem;
+  font-style: italic;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.site-nav {
+  margin-top: 1.5rem;
+}
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 8vw, 6rem);
+  text-align: center;
+}
+
+.home-intro {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.home-intro h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.home-tagline {
+  margin-top: 1.25rem;
+  color: #71655c;
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
+
+.home-statement {
+  max-width: 46rem;
+  margin: 2rem auto 0;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.9;
+}
+
+.home-artwork {
+  width: 100%;
+}
+
+.home-gallery {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.home-gallery-viewer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(18rem, 65vw, 42rem);
+  overflow: hidden;
+  background: #f7f5f2;
+}
+
+.home-gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.home-gallery-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  place-items: center;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 85%);
+  color: #29231f;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.home-gallery-previous {
+  left: 1rem;
+}
+
+.home-gallery-next {
+  right: 1rem;
+}
+
+.home-gallery-caption {
+  margin-top: 0.75rem;
+  color: #71655c;
+  font-size: 0.95rem;
+}
+
+.home-gallery-thumbnails {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  overflow-x: auto;
+  margin: 1rem 0 0;
+  padding: 0.25rem 0 0.75rem;
+  list-style: none;
+}
+
+.home-gallery-thumbnail {
+  display: block;
+  width: 5.5rem;
+  height: 4.25rem;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #f7f5f2;
+}
+
+.home-gallery-thumbnail.is-active {
+  border-color: #71655c;
+}
+
+.home-gallery-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.commission,
+.home-instagram {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.commission h2,
+.home-instagram h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.commission p {
+  margin-top: 1.25rem;
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+
+.commission a,
+.home-instagram a {
+  text-decoration: underline;
+  text-decoration-color: #b7a598;
+  text-underline-offset: 0.2em;
+}
+
+.home-instagram {
+  margin-top: -2rem;
+}
+
+@media (max-width: 767px) {
+  .site-nav {
+    margin-top: 1.25rem;
+  }
+}
