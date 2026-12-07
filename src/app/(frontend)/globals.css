@@ -567,10 +567,42 @@ body:has(.about-page) main {
   object-fit: cover;
 }
 
-.abstract-art-collage-last ul {
+.abstract-art-collage-previous ul {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: clamp(10rem, 26vw, 20rem);
+  grid-template-rows: none;
+  grid-auto-rows: clamp(10rem, 26vw, 20rem);
   max-width: 48rem;
+}
+
+.abstract-art-collage-last ul {
+  display: block;
+  columns: 3;
+  column-gap: 0.35rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.abstract-art-collage-previous-two ul {
+  margin: 0 auto;
+}
+
+.abstract-art-collage-last li {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 0.35rem;
+  overflow: visible;
+  break-inside: avoid;
+}
+
+.abstract-art-collage-last li button {
+  height: auto;
+}
+
+.abstract-art-collage-last li button img {
+  display: block;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
 }
 
 .biblical-art-gallery {
@@ -864,12 +896,15 @@ body:has(.about-page) main {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .abstract-art-collage ul,
-  .abstract-art-collage-last ul {
+  .abstract-art-collage ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
     grid-auto-rows: clamp(7rem, 42vw, 12rem);
     grid-template-areas: none;
+  }
+
+  .abstract-art-collage-last ul {
+    columns: 2;
   }
 
   .abstract-art-collage li {

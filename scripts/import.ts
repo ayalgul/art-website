@@ -6,7 +6,7 @@
  *   npm run import -- --drafts   # imports everything as drafts to review in /admin first
  *   npm run import -- --overwrite-existing # update records that already exist
  *
- * By default, existing CMS content is preserved, missing video entries are appended, and media is reused.
+ * By default, existing CMS content is preserved, missing gallery/exhibition photos and video entries are appended, and media is reused.
  * Use --overwrite-existing to update existing records.
  * The CMS dev server may stay running.
  */
@@ -93,6 +93,7 @@ const statePath = path.join(MIG, 'import-state.json')
 const state: Record<string, number | string> = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : {}
 let uploaded = 0, reused = 0, skipped = 0, skippedMedia = 0
 let uploadedVideos = 0, reusedVideos = 0, importedVideos = 0
+let appendedPhotos = 0
 
 async function media(im: Img, alt: string): Promise<number | string | null> {
   if (!usable(im)) { skippedMedia++; return null }
@@ -257,6 +258,30 @@ async function upsert(collection: 'pages' | 'galleries' | 'exhibitions', slug: s
   return payload.create({ collection, data: { slug, ...full }, draft: DRAFTS })
 }
 
+async function appendMissingPhotos(collection: 'galleries' | 'exhibitions', id: number | string, imageIds: (number | string)[]) {
+  if (!imageIds.length) return
+  const doc: any = await payload.findByID({ collection, id, depth: 0, draft: true })
+  const photos: any[] = doc.photos || []
+  const existingIds = new Set(photos.map((photo) => {
+    const image = typeof photo.image === 'object' && photo.image ? photo.image.id : photo.image
+    return image == null ? '' : String(image)
+  }))
+  const missingIds = [...new Set(imageIds)].filter((imageId) => !existingIds.has(String(imageId)))
+  if (!missingIds.length) return
+  const preservedPhotos = photos.map((photo) => ({
+    ...photo,
+    image: typeof photo.image === 'object' && photo.image ? photo.image.id : photo.image,
+  }))
+  await payload.update({
+    collection,
+    id,
+    data: { photos: [...preservedPhotos, ...missingIds.map((image) => ({ image }))] },
+    draft: DRAFTS,
+  })
+  appendedPhotos += missingIds.length
+  console.log(`  Added ${missingIds.length} new photos to ${collection}/${id}`)
+}
+
 const existingArt = await payload.find({ collection: 'artwork', limit: 1000, draft: true, depth: 0 })
 const existingArtTitles = new Set((existingArt.docs as any[]).map((d) => key(d.title)))
 const art = new Map<string, {
@@ -316,14 +341,15 @@ const jaCoverId = jaCover && (!existingJewishGallery || OVERWRITE_EXISTING) ? aw
 const abCoverId = abCover && (!existingAbstractGallery || OVERWRITE_EXISTING) ? await media(abCover, 'Abstract Art') : null
 
 const abstractPage = getPage('abstract-art')
-const abstractIds = !existingAbstractGallery || OVERWRITE_EXISTING
-  ? await mediaIds(abstractPage.images.filter(usable), (n) => `Abstract artwork ${n} by Evonne Michelle`)
-  : []
+const abstractIds = await mediaIds(abstractPage.images.filter(usable), (n) => `Abstract artwork ${n} by Evonne Michelle`)
 const jewish = await upsert('galleries', 'jewish-art', { title: 'Biblical & Mystical Art', sortOrder: 1, ...(jaCoverId ? { cover: jaCoverId } : {}) })
-await upsert('galleries', 'abstract-art', {
+const abstractGallery = await upsert('galleries', 'abstract-art', {
   title: 'Abstract Art', sortOrder: 2, ...(abCoverId ? { cover: abCoverId } : {}),
   photos: abstractIds.map((image) => ({ image })),
 })
+if (existingAbstractGallery && !OVERWRITE_EXISTING) {
+  await appendMissingPhotos('galleries', abstractGallery.id, abstractIds)
+}
 
 // ================================================================ 2. exhibitions
 console.log('\nExhibitions…')
@@ -347,15 +373,16 @@ const auth: any = await upsert('exhibitions', '2020-21-show', {
 const pomPage = getPage('pomona-eclectic')
 const pomIntro = afterNav(pomPage).find((b) => b.tag.startsWith('h'))
 const existingPomonaExhibition = await findBySlug('exhibitions', 'pomona-eclectic')
-const pomIds = !existingPomonaExhibition || OVERWRITE_EXISTING
-  ? await mediaIds(pomPage.images.filter(usable), (n) => `Pomona Eclectic exhibition photo ${n}`)
-  : []
-await upsert('exhibitions', 'pomona-eclectic', {
+const pomIds = await mediaIds(pomPage.images.filter(usable), (n) => `Pomona Eclectic exhibition photo ${n}`)
+const pomonaExhibition = await upsert('exhibitions', 'pomona-eclectic', {
   title: 'Pomona Eclectic', dateLabel: 'Summer 2022 Group Exhibition', venue: 'Pomona Cultural Center', sortOrder: 2,
   description: rt([pomIntro?.text || '']),
   ...(pomIds[0] ? { cover: pomIds[0] } : {}),
   photos: pomIds.map((image) => ({ image })),
 })
+if (existingPomonaExhibition && !OVERWRITE_EXISTING) {
+  await appendMissingPhotos('exhibitions', pomonaExhibition.id, pomIds)
+}
 await upsert('exhibitions', 'immersive-experience', {
   title: 'Immersive Experience', dateLabel: '2024', venue: 'Pomona Cultural Center', sortOrder: 3,
   comingSoon: true, comingSoonMessage: rt(['Coming soon…']),
@@ -553,6 +580,7 @@ console.log(`\n\nDone (${DRAFTS ? 'as drafts' : 'published'}).`)
 console.log(`  photos uploaded: ${uploaded}, reused: ${reused}, unusable photos skipped: ${skippedMedia}`)
 console.log(`  videos uploaded: ${uploadedVideos}, reused: ${reusedVideos}, entries appended: ${importedVideos}`)
 console.log(`  existing CMS records/fields skipped: ${skipped}`)
+console.log(`  gallery/exhibition photos appended: ${appendedPhotos}`)
 console.log(`  artwork records touched: ${touched.size}`)
 console.log(`  FAQs: ${faqs.length}, Jewish Art titles found: ${jTitles.length}, exhibition works found: ${works.length}`)
 const noPhotos = [...art.entries()].filter(([, v]) => v.imageIds.length === 0).length

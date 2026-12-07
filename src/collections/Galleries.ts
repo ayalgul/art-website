@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { createVideosField } from '../fields/videos'
 
 export const Galleries: CollectionConfig = {
   slug: 'galleries',
@@ -18,6 +19,7 @@ export const Galleries: CollectionConfig = {
     { name: 'intro', type: 'richText' },
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Cover photograph' },
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
+    createVideosField(),
     {
       // For galleries made of plain photos without a title (e.g. Abstract Art)
       name: 'photos',

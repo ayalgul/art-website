@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { createVideosField } from '../fields/videos'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
@@ -14,6 +15,7 @@ export const Homepage: GlobalConfig = {
     { name: 'slideshow', type: 'array', fields: [
       { name: 'image', type: 'upload', relationTo: 'media', required: true },
     ] },
+    createVideosField(),
     { name: 'commissionMessage', type: 'richText' },
     { name: 'instagramUrl', type: 'text' },
   ],

@@ -6,14 +6,21 @@ export function ContactForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const form = e.currentTarget
     setState('sending')
-    const data = Object.fromEntries(new FormData(e.currentTarget))
-    const res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    if (res.ok) { setState('ok'); e.currentTarget.reset() } else setState('error')
+    const data = Object.fromEntries(new FormData(form))
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (!res.ok) { setState('error'); return }
+      form.reset()
+      setState('ok')
+    } catch {
+      setState('error')
+    }
   }
 
   const field = 'w-full border border-neutral-300 px-3 py-2'

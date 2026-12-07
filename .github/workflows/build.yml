@@ -6,7 +6,7 @@ on:
   workflow_dispatch:        # lets you run it manually from the Actions tab
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -47,3 +47,14 @@ jobs:
           path: next-build.tar.gz
           retention-days: 7
           if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" next-build.tar.gz \
+            --title "Build ${{ github.run_number }}" \
+            --notes "Commit ${{ github.sha }}" --latest
+          # keep only the 5 newest releases
+          gh release list --limit 100 --json tagName --jq '.[5:][].tagName' \
+            | xargs -r -I{} gh release delete {} --cleanup-tag --yes

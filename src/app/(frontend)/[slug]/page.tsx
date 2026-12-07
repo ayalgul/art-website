@@ -7,6 +7,7 @@ import { Lightbox } from '@/components/Lightbox'
 import { HomeGallery } from '@/components/HomeGallery'
 import { AboutPhotoCarousel } from '@/components/AboutPhotoCarousel'
 import { ContactForm } from '@/components/ContactForm'
+import { VideoGallery } from '@/components/VideoGallery'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -76,7 +77,7 @@ export default async function DynamicPage({ params }: Props) {
       where: { gallery: { equals: doc.id } },
       sort: 'sortOrder',
       limit: 200,
-      depth: 2,
+      depth: 3,
     })
     const items = works.docs as any[]
     const gridPhotos = [
@@ -86,10 +87,12 @@ export default async function DynamicPage({ params }: Props) {
       }),
       ...photos(doc.photos).map((p) => ({ ...p, sold: false })),
     ]
+    const lastCollageStart = Math.max(23, gridPhotos.length - 16)
     const abstractArtCollageGroups = [
       { className: 'abstract-art-collage-one', photos: gridPhotos.slice(11, 17) },
       { className: 'abstract-art-collage-two', photos: gridPhotos.slice(17, 23) },
-      { className: 'abstract-art-collage-last', photos: gridPhotos.slice(23) },
+      { className: 'abstract-art-collage-previous', photos: gridPhotos.slice(23, lastCollageStart) },
+      { className: 'abstract-art-collage-last', photos: gridPhotos.slice(lastCollageStart) },
     ]
     return (
       <div className="home-copy-page">
@@ -101,7 +104,7 @@ export default async function DynamicPage({ params }: Props) {
                 .map((photo: any) => toPhoto(photo.image))
                 .filter(Boolean)
 
-              return artworkPhotos.length ? (
+              return artworkPhotos.length || artwork.videos?.length ? (
                 <section key={artwork.id} className="biblical-artwork-group">
                   <div className="biblical-artwork-copy">
                     <h2 className="biblical-artwork-title image-title">
@@ -109,7 +112,7 @@ export default async function DynamicPage({ params }: Props) {
                       {artwork.sold && <span className="biblical-artwork-sold sold-indicator">Sold</span>}
                     </h2>
                   </div>
-                  <HomeGallery photos={artworkPhotos} />
+                  {artworkPhotos.length > 0 && <HomeGallery photos={artworkPhotos} />}
                 </section>
               ) : null
             })}
@@ -135,7 +138,10 @@ export default async function DynamicPage({ params }: Props) {
               </div>
             )}
             {abstractArtCollageGroups.map((group) => group.photos.length > 0 ? (
-              <div key={group.className} className={`abstract-art-collage ${group.className}`}>
+              <div
+                key={group.className}
+                className={`abstract-art-collage ${group.className}${group.className === 'abstract-art-collage-previous' && group.photos.length === 2 ? ' abstract-art-collage-previous-two' : ''}`}
+              >
                 <Lightbox
                   photos={group.photos}
                   sold={group.photos.map((photo: any) => Boolean(photo.sold))}
@@ -161,7 +167,7 @@ export default async function DynamicPage({ params }: Props) {
 
   // ---- Exhibition pages ----
   if (kind === 'exhibition') {
-    const works = await payload.find({ collection: 'artwork', where: { exhibitions: { contains: doc.id } }, sort: 'sortOrder', limit: 200, depth: 2 })
+    const works = await payload.find({ collection: 'artwork', where: { exhibitions: { contains: doc.id } }, sort: 'sortOrder', limit: 200, depth: 3 })
     const items = works.docs as any[]
     const openingPhotos = photos(doc.photos)
     const openingFeaturePhotos = openingPhotos.slice(0, 3)
@@ -185,9 +191,10 @@ export default async function DynamicPage({ params }: Props) {
           id: artwork.id,
           title: artwork.title,
           photos: artworkPhotos,
+          videos: artwork.videos || [],
         }
       })
-      .filter((group) => group.photos.length > 0)
+      .filter((group) => group.photos.length > 0 || group.videos.length > 0)
     const magenDavidTitles = new Set(['Magen David in Blue', 'Magen David in Bronze'])
     let includedMagenDavid = false
     const authenticityGalleries = artworkGroups.flatMap((group) => {
@@ -200,6 +207,9 @@ export default async function DynamicPage({ params }: Props) {
         photos: artworkGroups
           .filter((artwork) => magenDavidTitles.has(artwork.title))
           .flatMap((artwork) => artwork.photos),
+        videos: artworkGroups
+          .filter((artwork) => magenDavidTitles.has(artwork.title))
+          .flatMap((artwork) => artwork.videos),
       }]
     })
     const artworkPhotos = items.flatMap((a) => (a.photos || []).map((p: any) => toPhoto(p.image, a.title)).filter(Boolean))
@@ -251,7 +261,8 @@ export default async function DynamicPage({ params }: Props) {
                 <div className="authenticity-artwork-gallery">
                   {authenticityGalleries.map((group) => (
                     <section key={group.id}>
-                      <HomeGallery photos={group.photos} captionPosition="top" />
+                      {group.photos.length > 0 && <HomeGallery photos={group.photos} captionPosition="top" />}
+                      <VideoGallery videos={group.videos} showHeading={false} />
                     </section>
                   ))}
                 </div>
@@ -272,10 +283,11 @@ export default async function DynamicPage({ params }: Props) {
             )}
             {!isAuthenticity && (
               <div className={`mt-12 space-y-10${isPomonaEclectic ? ' pomona-eclectic-descriptions' : ''}`}>
-                {items.filter((a) => a.description).map((a) => (
+                {items.filter((a) => a.description || a.videos?.length).map((a) => (
                   <section key={a.id}>
                     <h2 className="image-title text-2xl">{a.title}{a.sold && <span className="sold-indicator ml-3 text-sm uppercase">Sold</span>}</h2>
-                    <RichText data={a.description} />
+                    {a.description && <RichText data={a.description} />}
+                    <VideoGallery videos={a.videos} showHeading={false} />
                   </section>
                 ))}
               </div>

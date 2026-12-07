@@ -9,6 +9,7 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { VideoAssets } from './collections/VideoAssets'
 import { Artwork } from './collections/Artwork'
 import { Galleries } from './collections/Galleries'
 import { Exhibitions } from './collections/Exhibitions'
@@ -27,7 +28,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' — Evonne Michelle Admin' },
   },
-  collections: [Users, Media, Artwork, Galleries, Exhibitions, Pages, FAQs, ContactMessages],
+  collections: [Users, Media, VideoAssets, Artwork, Galleries, Exhibitions, Pages, FAQs, ContactMessages],
   globals: [Homepage, Navigation, SiteSettings],
   editor: lexicalEditor({}),
   secret: process.env.PAYLOAD_SECRET || '',

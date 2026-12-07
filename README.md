@@ -9,7 +9,7 @@ installed or run yet.
 | Path | Purpose |
 | --- | --- |
 | `src/payload.config.ts` | CMS config: SQLite, Sharp, email, collections |
-| `src/collections/` | Users (admin), Media, Artwork, Galleries, Exhibitions, Pages, FAQs, ContactMessages |
+| `src/collections/` | Users (admin), Media, VideoAssets, Artwork, Galleries, Exhibitions, Pages, FAQs, ContactMessages |
 | `src/globals/` | Homepage, Navigation, SiteSettings |
 | `src/app/(frontend)/` | Public site: `/`, `/[slug]` (about, gallery, exhibitions, shofar, faq, contact, galleries, exhibitions), `/api/contact` |
 | `src/app/(payload)/` | Admin UI and CMS API (`/admin`, `/api/...`) |
@@ -19,7 +19,7 @@ installed or run yet.
 ## First run (local)
 
 ```bash
-cp .env.example .env          # set PAYLOAD_SECRET; for local use set DATABASE_URI=file:./data/site.db and MEDIA_DIR=./media
+cp .env.example .env          # set PAYLOAD_SECRET; for local use set DATABASE_URI=file:./data/site.db, MEDIA_DIR=./media, and VIDEO_DIR=./videos
 npm install
 npm run generate:importmap
 npm run generate:types
@@ -30,7 +30,7 @@ npm run seed                  # in a second terminal, once the admin exists
 ## Data model mapping (spec §8)
 
 - AdminUsers → `users` · Pages/PageSections → `pages` (+ `sections` array) · Galleries → `galleries`
-- Artwork → `artwork` · Media → `media` · ArtworkMedia → `artwork.photos` (ordered array)
+- Artwork → `artwork` · Media → `media` · VideoAssets → `video-assets` · ArtworkMedia → `artwork.photos` (ordered array)
 - Exhibitions/ExhibitionMedia → `exhibitions` (+ `photos` array) · Navigation, SiteSettings → globals
 - FAQs → `faqs` · ContactMessages → `contact-messages`
 
@@ -41,7 +41,7 @@ Draft/publish with version history is enabled on Artwork, Galleries, Exhibitions
 
 1. Create the A1.Flex instance (Ubuntu 24.04); confirm Always Free eligibility/capacity in your region.
 2. `sudo apt install nginx certbot python3-certbot-nginx sqlite3 rclone`; install Node 20+.
-3. Create user `evonne`, directories `/var/lib/evonne/{data,media}`, clone repo to `/opt/evonne/app`.
+3. Create user `evonne`, directories `/var/lib/evonne/{data,media,videos}`, clone repo to `/opt/evonne/app`.
 4. Put production env in `/opt/evonne/.env`; `npm ci && npm run build`.
 5. Install `deploy/evonne.service`, `deploy/nginx.conf`; run certbot; open ports 80/443 only (OCI security list + `ufw`), SSH key-only.
 6. Schedule `deploy/backup.sh` via cron. **Do a full restore test before launch.**
@@ -52,15 +52,78 @@ Draft/publish with version history is enabled on Artwork, Galleries, Exhibitions
 npm install
 npm run scrape                 # plain fetch
 npm run scrape -- --render     # if the output says pages look empty (JavaScript-rendered site)
+npm run scrape -- --refresh    # refetch pages and report newly found content
+npm run scrape -- --overwrite-existing # refresh pages and replace existing scrape files
 npm run seed                   # create the fixed site structure in Payload
 npm run import                 # import migration/content.json and migration/images/
+npm run import -- --overwrite-existing # update CMS records that already exist
 ```
 
 `--render` needs `npm i -D playwright && npx playwright install chromium` once.
-Output goes to `migration/`: `content.json` (text blocks in page order, images tied to the
-heading above them), `manifest.csv` (one row per image), `images/`, and `raw/` (saved HTML).
-The import into Payload (creating Media, Artwork, FAQs and page text from that output) is the
-next step once the real output has been reviewed.
+The Wix source URL includes its site path: `https://evonnezitouni.wixsite.com/mysite-4`.
+The Wix host root (`https://evonnezitouni.wixsite.com/`) is not the site and returns 404.
+The scraper reuses pages already in `migration/content.json`, preserves existing raw HTML and image files, and adds newly found pages by default. The importer skips existing CMS records and populated homepage/settings fields by default. Use `--overwrite-existing` only when you want to refresh local scrape files or update existing CMS content; media records already matched by the import cache or filename are still reused.
+The scraper also visits the 17 listed Abstract Art and 4 Pomona Eclectic Wix `pgid` detail routes and merges their unique images into the corresponding page. `npm run import` appends missing photos to existing Abstract Art gallery and Pomona Eclectic exhibition records without replacing their current photos.
+Each scrape reports new, refreshed, and reused pages; newly found image/video entries; and failed pages or downloads. Use `--refresh` to re-fetch cached pages while reusing existing downloaded media, so new source content can be detected without downloading every asset again. `migration/manifest.csv` includes each image's download status and error, while `migration/video-manifest.csv` records video download status.
+Output goes to `migration/`: `content.json` (text, image and video details), `manifest.csv`
+(images), `video-manifest.csv` (video URLs and download status), `images/`, `videos/`, and
+``raw/` (saved HTML). Direct video files are downloaded up to 500 MiB each. Recognized
+YouTube/Vimeo and other supported iframe embeds, plus HLS/DASH streams, are recorded as URLs
+but not downloaded. `npm run import` uploads downloaded files to the separate `video-assets`
+collection and adds videos to their source page. A video whose nearest heading matches an
+artwork title is shown with that artwork; other videos appear in a Videos section at the end of
+the source page. Set `VIDEO_DIR` to persistent storage (for example `/var/lib/evonne/videos`)
+so uploaded videos are retained and included in backups. Re-running the importer appends only
+videos not already present and leaves existing page content intact.
+
+## Deploying new content to production
+
+The GitHub Actions workflow builds and publishes a build release; it does not deploy to the
+production VM. To update application code, push the changes to the deployment branch,
+then on the VM run:
+
+```bash
+cd /opt/evonne/app
+git pull --ff-only
+npm ci
+npm run generate:importmap
+npm run generate:types
+npm run build
+sudo systemctl restart evonne
+sudo systemctl status evonne --no-pager
+```
+
+To scrape the source site and publish its images, videos, and content directly from the
+production VM, first deploy the application-code changes using the steps above. Then connect to
+the VM and run:
+
+```bash
+ssh evonne@your-server-ip
+cd /opt/evonne/app
+npm run scrape:deploy
+```
+
+This runs the scraper and then the Payload importer on the VM, so downloaded files go directly
+to production storage. The production environment is loaded from `/opt/evonne/.env`. The scraper
+reuses its existing migration data and adds newly found pages by default; the importer preserves
+existing CMS records and publishes new records by default. Add `--refresh` to check existing pages for newly added content, `--render` if the source site's
+pages require JavaScript, or `--drafts` to review newly imported records in `/admin` first:
+
+```bash
+npm run scrape:deploy -- --refresh --render --drafts
+```
+
+You can also trigger the same server-side process from your workstation using SSH:
+
+```bash
+npm run deploy:content -- evonne@your-server-ip
+npm run deploy:content -- evonne@your-server-ip --refresh --render --drafts
+```
+
+The VM needs internet access to the source site, Node/npm, installed application dependencies,
+and sufficient disk space for downloaded images and videos (direct video downloads can be up
+to 500 MiB each). `--render` additionally requires Playwright and Chromium installed on the VM.
+Take a production backup before the first import or any significant content changes.
 
 ## Known gaps / next steps
 

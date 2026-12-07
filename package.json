@@ -12,7 +12,9 @@
     "generate:importmap": "payload generate:importmap",
     "seed": "tsx scripts/seed.ts",
     "import": "tsx scripts/import.ts",
-    "scrape": "node scripts/scrape.mjs"
+    "scrape": "node scripts/scrape.mjs",
+    "scrape:deploy": "node scripts/scrape-and-import.mjs",
+    "deploy:content": "node scripts/deploy-content.mjs"
   },
   "dependencies": {
     "@payloadcms/db-sqlite": "^3.0.0",

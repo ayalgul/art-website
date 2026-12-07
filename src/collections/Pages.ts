@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { createVideosField } from '../fields/videos'
 
 // Pages + PageSections: each page has a heading and ordered text/photo sections.
 export const Pages: CollectionConfig = {
@@ -15,6 +16,7 @@ export const Pages: CollectionConfig = {
     { name: 'slug', type: 'text', required: true, unique: true, admin: { position: 'sidebar', description: 'about, shofar, contact, gallery, exhibitions. Do not change.' } },
     { name: 'subtitle', type: 'text' },
     { name: 'metaDescription', type: 'textarea', admin: { position: 'sidebar' } },
+    createVideosField(),
     {
       name: 'sections',
       type: 'array',

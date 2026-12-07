@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { createVideosField } from '../fields/videos'
 
 export const Exhibitions: CollectionConfig = {
   slug: 'exhibitions',
@@ -19,6 +20,7 @@ export const Exhibitions: CollectionConfig = {
     { name: 'comingSoonMessage', type: 'richText', admin: { condition: (_, s) => Boolean(s?.comingSoon) } },
     { name: 'cover', type: 'upload', relationTo: 'media' },
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
+    createVideosField(),
     {
       // ExhibitionMedia
       name: 'photos',

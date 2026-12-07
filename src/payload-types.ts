@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'video-assets': VideoAsset;
     artwork: Artwork;
     galleries: Gallery;
     exhibitions: Exhibition;
@@ -84,6 +85,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'video-assets': VideoAssetsSelect<false> | VideoAssetsSelect<true>;
     artwork: ArtworkSelect<false> | ArtworkSelect<true>;
     galleries: GalleriesSelect<false> | GalleriesSelect<true>;
     exhibitions: ExhibitionsSelect<false> | ExhibitionsSelect<true>;
@@ -220,6 +222,25 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-assets".
+ */
+export interface VideoAsset {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artwork".
  */
 export interface Artwork {
@@ -244,6 +265,20 @@ export interface Artwork {
   exhibitions?: (number | Exhibition)[] | null;
   sold?: boolean | null;
   sortOrder?: number | null;
+  videos?:
+    | {
+        title?: string | null;
+        /**
+         * Source-page heading nearest to this video
+         */
+        heading?: string | null;
+        sourceUrl: string;
+        kind: 'file' | 'embed' | 'stream' | 'link';
+        file?: (number | null) | VideoAsset;
+        sortOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   photos?:
     | {
         image: number | Media;
@@ -283,6 +318,20 @@ export interface Gallery {
   } | null;
   cover?: (number | null) | Media;
   sortOrder?: number | null;
+  videos?:
+    | {
+        title?: string | null;
+        /**
+         * Source-page heading nearest to this video
+         */
+        heading?: string | null;
+        sourceUrl: string;
+        kind: 'file' | 'embed' | 'stream' | 'link';
+        file?: (number | null) | VideoAsset;
+        sortOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   photos?:
     | {
         image: number | Media;
@@ -341,6 +390,20 @@ export interface Exhibition {
   } | null;
   cover?: (number | null) | Media;
   sortOrder?: number | null;
+  videos?:
+    | {
+        title?: string | null;
+        /**
+         * Source-page heading nearest to this video
+         */
+        heading?: string | null;
+        sourceUrl: string;
+        kind: 'file' | 'embed' | 'stream' | 'link';
+        file?: (number | null) | VideoAsset;
+        sortOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   photos?:
     | {
         image: number | Media;
@@ -365,6 +428,20 @@ export interface Page {
   slug: string;
   subtitle?: string | null;
   metaDescription?: string | null;
+  videos?:
+    | {
+        title?: string | null;
+        /**
+         * Source-page heading nearest to this video
+         */
+        heading?: string | null;
+        sourceUrl: string;
+        kind: 'file' | 'embed' | 'stream' | 'link';
+        file?: (number | null) | VideoAsset;
+        sortOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   sections?:
     | {
         /**
@@ -478,6 +555,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'video-assets';
+        value: number | VideoAsset;
       } | null)
     | ({
         relationTo: 'artwork';
@@ -634,6 +715,24 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-assets_select".
+ */
+export interface VideoAssetsSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artwork_select".
  */
 export interface ArtworkSelect<T extends boolean = true> {
@@ -643,6 +742,17 @@ export interface ArtworkSelect<T extends boolean = true> {
   exhibitions?: T;
   sold?: T;
   sortOrder?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        heading?: T;
+        sourceUrl?: T;
+        kind?: T;
+        file?: T;
+        sortOrder?: T;
+        id?: T;
+      };
   photos?:
     | T
     | {
@@ -664,6 +774,17 @@ export interface GalleriesSelect<T extends boolean = true> {
   intro?: T;
   cover?: T;
   sortOrder?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        heading?: T;
+        sourceUrl?: T;
+        kind?: T;
+        file?: T;
+        sortOrder?: T;
+        id?: T;
+      };
   photos?:
     | T
     | {
@@ -690,6 +811,17 @@ export interface ExhibitionsSelect<T extends boolean = true> {
   comingSoonMessage?: T;
   cover?: T;
   sortOrder?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        heading?: T;
+        sourceUrl?: T;
+        kind?: T;
+        file?: T;
+        sortOrder?: T;
+        id?: T;
+      };
   photos?:
     | T
     | {
@@ -710,6 +842,17 @@ export interface PagesSelect<T extends boolean = true> {
   slug?: T;
   subtitle?: T;
   metaDescription?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        heading?: T;
+        sourceUrl?: T;
+        kind?: T;
+        file?: T;
+        sortOrder?: T;
+        id?: T;
+      };
   sections?:
     | T
     | {
@@ -841,6 +984,20 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  videos?:
+    | {
+        title?: string | null;
+        /**
+         * Source-page heading nearest to this video
+         */
+        heading?: string | null;
+        sourceUrl: string;
+        kind: 'file' | 'embed' | 'stream' | 'link';
+        file?: (number | null) | VideoAsset;
+        sortOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   commissionMessage?: {
     root: {
       type: string;
@@ -913,6 +1070,17 @@ export interface HomepageSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
+        id?: T;
+      };
+  videos?:
+    | T
+    | {
+        title?: T;
+        heading?: T;
+        sourceUrl?: T;
+        kind?: T;
+        file?: T;
+        sortOrder?: T;
         id?: T;
       };
   commissionMessage?: T;

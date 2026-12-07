@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { createVideosField } from '../fields/videos'
 
 export const Artwork: CollectionConfig = {
   slug: 'artwork',
@@ -15,6 +16,7 @@ export const Artwork: CollectionConfig = {
     { name: 'exhibitions', type: 'relationship', relationTo: 'exhibitions', hasMany: true, admin: { position: 'sidebar' } },
     { name: 'sold', type: 'checkbox', defaultValue: false, label: 'Mark as sold', admin: { position: 'sidebar' } },
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
+    createVideosField(),
     {
       // ArtworkMedia: ordered photos per artwork. Drag rows to reorder.
       name: 'photos',
